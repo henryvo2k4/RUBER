@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubber Guard AI — Giám Sát An Toàn Xưởng Cao Su</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --safe: #10B981;
+      --safe-dark: #059669;
+      --safe-bg: #ECFDF5;
+      --safe-border: #A7F3D0;
+
+      --warn: #F59E0B;
+      --warn-dark: #D97706;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+
+      --danger: #EF4444;
+      --danger-dark: #DC2626;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --sky: #0284C7;
+      --indigo: #4F46E5;
+      --teal: #0D9488;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 24px 28px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--safe-bg);
+      border: 1px solid var(--safe-border);
+      display: grid;
+      place-items: center;
+      color: var(--safe-dark);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .brand-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+    .brand-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-safe { background: var(--safe-bg); color: var(--safe-dark); border-color: var(--safe-border); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-dark); border-color: var(--warn-border); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger-dark); border-color: var(--danger-border); }
+    .pill-neutral { background: #F1F5F9; color: var(--text-secondary); border-color: var(--border); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+    .dot-pulse {
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #F1F5F9; }
+    .btn-primary {
+      background: var(--sky);
+      color: #FFF;
+      border-color: var(--sky);
+    }
+    .btn-primary:hover { background: #0369A1; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-danger-outline {
+      color: var(--danger-dark);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .btn-danger-outline:hover { background: #FEE2E2; }
+
+    /* Firebase Config Notice Bar (chỉ hiện khi chưa điền URL Firebase) */
+    .setup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .setup-bar.hidden { display: none; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+    .card.state-warn::before { background: var(--warn); }
+    .card.state-danger::before { background: var(--danger); }
+    .card.state-danger { border-color: var(--danger-border); }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .badge-safe { background: var(--safe-bg); color: var(--safe-dark); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-dark); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-dark); }
+
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .kpi-unit {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Progress Bar & QCVN Tick */
+    .progress-wrap {
+      position: relative;
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--safe);
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+    .qcvn-tick {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 2px;
+      background: #64748B;
+      border-radius: 2px;
+    }
+    .qcvn-tick-label {
+      position: absolute;
+      top: -19px;
+      transform: translateX(-50%);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .sparkline {
+      width: 100%;
+      height: 30px;
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* Lower 2-Column Section */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+
+    /* AI Analysis & Remote Buzzer Control */
+    .qcvn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .qcvn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--safe-bg);
+      color: var(--safe-dark);
+      border: 1px solid var(--safe-border);
+    }
+    .qcvn-badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-dark);
+      border-color: var(--warn-border);
+    }
+    .qcvn-badge.danger {
+      background: var(--danger-bg);
+      color: var(--danger-dark);
+      border-color: var(--danger-border);
+    }
+
+    .ai-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .ai-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ai-bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
+      background: var(--safe);
+    }
+
+    .control-panel {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .control-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .control-row:last-child { margin-bottom: 0; }
+    .control-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .control-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #CBD5E1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFF;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: var(--warn-dark); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .log-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 165px;
+      overflow-y: auto;
+      font-size: 12.5px;
+    }
+    .log-item {
+      display: flex;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+      color: var(--text-secondary);
+    }
+    .log-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .log-item.warn .log-time { color: var(--warn-dark); }
+    .log-item.danger .log-time { color: var(--danger-dark); }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal h2 { font-size: 17px; margin-bottom: 4px; }
+    .modal p.desc { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      background: #F8FAFC;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1060px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 12px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .brand-divider, .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <span class="brand-title">Rubber Guard AI</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub" id="stationTitle">Trạm Giám Sát Xưởng Cao Su #01</span>
+      </div>
+
+      <div class="topbar-right">
+        <span class="pill pill-neutral" id="connBadge">
+          <span class="dot dot-pulse"></span>
+          <span id="connText">CHƯA KẾT NỐI</span>
+        </span>
+
+        <span class="meta-item" title="Cường độ tín hiệu Wi-Fi ESP32">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+          <span id="rssiText">-- dBm</span>
+        </span>
+
+        <span class="meta-item">
+          <span>Cập nhật:</span>
+          <strong id="lastUpdated">--:--:--</strong>
+        </span>
+
+        <span class="pill pill-neutral" id="overallStatusPill">TRẠNG THÁI: ĐANG CHỜ</span>
+
+        <button class="btn" id="openSettingsBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Cài đặt Firebase
+        </button>
+      </div>
+    </header>
+
+    <!-- FIREBASE SETUP BAR (tự ẩn khi đã có URL Firebase) -->
+    <div class="setup-bar hidden" id="setupBar">
+      <div>
+        <strong>Chưa cấu hình Firebase Realtime Database:</strong> Nhập URL Firebase để nhận dữ liệu trực tiếp từ ESP32.
+      </div>
+      <button class="btn btn-sm btn-primary" id="quickConnectBtn" type="button">Nhập link Firebase</button>
+    </div>
+
+    <!-- KPI GRID (6 CARDS) -->
+    <section class="kpi-grid">
+      <!-- Card 1: BME280 -->
+      <article class="card" id="cardTemp">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" style="color: var(--sky);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+              </svg>
+            </span>
+            <span>Nhiệt độ & Độ ẩm (BME280)</span>
+          </div>
+          <span class="status-badge badge-safe" id="badgeTemp">● An toàn</span>
+        </div>
+        <div class="kpi-value" id="valTemp">--.- <span class="kpi-unit">°C</span> & --<span class="kpi-unit">% RH</span></div>
+        <div class="kpi-sub" id="valPress">Áp suất ---- hPa</div>
+        <svg class="sparkline" id="sparkTemp" viewBox="0 0 260 32" preserveAspectRatio="none"></svg>
+      </article>
+
+      <!-- Card 2: Sharp Dust -->
+      <article class="card" id="cardDust">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" style="color: var(--teal);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+              </svg>
+            </span>
+            <span>Mật độ bụi (Sharp GP2Y1014)</span>
+          </div>
+          <span class="status-badge badge-safe" id="badgeDust">● An toàn</span>
+        </div>
+        <div class="kpi-value"><span id="valDust">--</span><span class="kpi-unit">µg/m³</span></div>
+        <div class="kpi-sub">Ngưỡng cảnh báo: 100 µg/m³ | Nguy hiểm: 250 µg/m³</div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="barDust" style="width: 0%;"></div>
+        </div>
+      </article>
+
+      <!-- Card 3: MQ-135 VOC -->
+      <article class="card" id="cardVoc">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" style="color: var(--warn-dark);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>
+              </svg>
+            </span>
+            <span>Hơi dung môi & VOCs (MQ-135)</span>
+          </div>
+          <span class="status-badge badge-safe" id="badgeVoc">● An toàn</span>
+        </div>
+        <div class="kpi-value"><span id="valVoc">--</span><span class="kpi-unit">ppm</span></div>
+        <div class="kpi-sub">Hơi keo dán / Toluene / Xylene (QCVN 03:2019/BYT)</div>
+        <svg class="sparkline" id="sparkVoc" viewBox="0 0 260 32" preserveAspectRatio="none"></svg>
+      </article>
+
+      <!-- Card 4: INMP441 Noise -->
+      <article class="card" id="cardNoise">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" style="color: var(--indigo);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </span>
+            <span>Tiếng ồn xưởng (INMP441)</span>
+          </div>
+          <span class="status-badge badge-safe" id="badgeNoise">● An toàn</span>
+        </div>
+        <div class="kpi-value"><span id="valNoise">--.-</span><span class="kpi-unit">dB(A)</span></div>
+        <div class="kpi-sub">QCVN 24:2016/BYT: tối đa 85 dB(A) / 8h</div>
+        <div class="progress-wrap" style="margin-top: 18px;">
+          <div class="progress-fill" id="barNoise" style="width: 0%;"></div>
+          <div class="qcvn-tick" style="left: 77.2%;"><span class="qcvn-tick-label">85 dB</span></div>
+        </div>
+      </article>
+
+      <!-- Card 5: MQ-2 Smoke / Fire -->
+      <article class="card" id="cardSmoke">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" style="color: var(--safe-dark);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+              </svg>
+            </span>
+            <span>Cảnh báo Khói / Cháy (MQ-2)</span>
+          </div>
+          <span class="status-badge badge-safe" id="badgeSmoke">● An toàn</span>
+        </div>
+        <div class="kpi-value" id="valSmokeText">Đang chờ...</div>
+        <div class="kpi-sub">• <span id="valSmokePpm">--</span> ppm (Digital DO: <span id="valSmokeDo">--</span>)</div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="barSmoke" style="width: 0%;"></div>
+        </div>
+      </article>
+
+      <!-- Card 6: AI Anomaly Score -->
+      <article class="card" id="cardAi">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" style="color: var(--safe-dark);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+              </svg>
+            </span>
+            <span>Chỉ số Rủi ro AI (Anomaly Score)</span>
+          </div>
+          <span class="status-badge badge-safe" id="badgeAi">● Ổn định</span>
+        </div>
+        <div class="kpi-value"><span id="valAiScore">--</span> <span class="kpi-unit">/ 100</span></div>
+        <div class="kpi-sub" id="valAiReason">Đang chờ dữ liệu thời gian thực từ ESP32...</div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="barAi" style="width: 0%;"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- LOWER 2-COLUMN LAYOUT -->
+    <section class="lower-grid">
+      <!-- Left: Multi-series Realtime Chart -->
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>Biểu đồ biến động thời gian thực</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="tab-group" id="rangeTabs">
+              <button class="tab-btn active" data-range="15m" type="button">15p</button>
+              <button class="tab-btn" data-range="1h" type="button">1h</button>
+              <button class="tab-btn" data-range="6h" type="button">6h</button>
+              <button class="tab-btn" data-range="24h" type="button">24h</button>
+            </div>
+            <button class="btn btn-sm" id="exportCsvBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Xuất CSV
+            </button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: AI Safety Analysis + Remote Buzzer Control + Recent Alerts -->
+      <div class="card">
+        <div class="section-head" style="margin-bottom: 10px;">
+          <div class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2">
+              <path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l5.8-1.9L12 3z"/>
+            </svg>
+            <span>Phân tích AI & Khuyến nghị An toàn</span>
+          </div>
+        </div>
+
+        <div class="qcvn-row">
+          <span class="qcvn-badge" id="qcvnNoiseBadge">✓ QCVN 24:2016/BYT</span>
+          <span class="qcvn-badge" id="qcvnVocBadge">✓ QCVN 03:2019/BYT</span>
+        </div>
+
+        <ul class="ai-list" id="aiDirectivesList">
+          <li><span class="ai-bullet"></span><span>Môi trường xưởng đạt chuẩn, duy trì thông gió tự nhiên.</span></li>
+          <li><span class="ai-bullet"></span><span>Hệ thống giám sát AI đang theo dõi liên tục Bụi & VOCs.</span></li>
+        </ul>
+
+        <!-- Remote Buzzer Control via Firebase -->
+        <div class="control-panel">
+          <div class="control-title">
+            <span>Điều khiển Còi Buzzer từ xa</span>
+            <span id="buzzerSyncState" style="font-weight:500;color:var(--text-muted);text-transform:none;">Sẵn sàng</span>
+          </div>
+          <div class="control-row">
+            <div>
+              <div class="control-label">Tắt tiếng còi (Mute)</div>
+              <div class="control-sub">Tạm ngắt còi báo động trên ESP32</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="buzzerMuteToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="control-row">
+            <div>
+              <div class="control-label">Kích còi thủ công</div>
+              <div class="control-sub">Bật/tắt còi kiểm tra hoặc gọi khẩn cấp</div>
+            </div>
+            <button class="btn btn-sm btn-danger-outline" id="buzzerTestBtn" type="button">Bật còi thử</button>
+          </div>
+        </div>
+
+        <div class="log-title">Nhật ký cảnh báo gần đây</div>
+        <ul class="log-list" id="alertLogList"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- FIREBASE SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">Cấu hình Kết nối Firebase</h2>
+      <p class="desc">Kết nối trực tiếp tới Firebase Realtime Database để nhận dữ liệu cảm biến từ ESP32 và điều khiển còi Buzzer từ xa.</p>
+
+      <div class="form-group">
+        <label for="cfgFbUrl">Firebase Realtime Database URL</label>
+        <input id="cfgFbUrl" type="url" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" />
+      </div>
+
+      <div class="form-group">
+        <label for="cfgStationId">Mã trạm (Station ID — khớp với ESP32)</label>
+        <input id="cfgStationId" type="text" placeholder="station_01" />
+      </div>
+
+      <div class="form-group">
+        <label for="cfgFbAuth">Firebase Auth Secret (Tùy chọn, để trống nếu dùng Test Mode)</label>
+        <input id="cfgFbAuth" type="password" placeholder="Để trống nếu đang mở Rules công khai" />
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" id="closeModalBtn" type="button">Hủy</button>
+        <button class="btn btn-primary" id="saveSettingsBtn" type="button">Lưu & Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // 1. CẤU HÌNH & TRẠNG THÁI ỨNG DỤNG (CHỈ CHẠY LIVE FIREBASE)
+      // ======================================================================
+      // Gắn cứng URL Firebase Realtime Database tại đây khi đã tạo xong:
+      const DEFAULT_FIREBASE_CONFIG = {
+        fbUrl: '',              // vd: 'https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app'
+        stationId: 'station_01',
+        fbAuth: ''              // Để trống nếu đang bật Test Mode / Rules mở
+      };
+
+      const STORAGE_KEY = 'rubber_guard_ai_cfg_v2';
+      const THRESHOLDS = {
+        tempWarn: 35, tempDanger: 42,
+        humWarn: 80, humDanger: 90,
+        dustWarn: 100, dustDanger: 250,
+        vocWarn: 300, vocDanger: 600,
+        noiseWarn: 80, noiseDanger: 85,
+        smokeWarn: 300, smokeDanger: 600
+      };
+
+      let config = loadConfig();
+      let historyPoints = [];
+      let alertLogs = [];
+      let currentRange = '15m';
+      let offlineCheckTimer = null;
+      let eventSource = null;
+      let lastDataReceivedAt = 0;
+      let buzzerState = { buzzerMute: false, buzzerManualTest: false };
+      let chartInstance = null;
+
+      function loadConfig() {
+        if (normalizeUrl(DEFAULT_FIREBASE_CONFIG.fbUrl)) {
+          return { ...DEFAULT_FIREBASE_CONFIG };
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              fbUrl: normalizeUrl(parsed.fbUrl || ''),
+              stationId: (parsed.stationId || DEFAULT_FIREBASE_CONFIG.stationId).trim(),
+              fbAuth: (parsed.fbAuth || '').trim()
+            };
+          }
+        } catch (_) {}
+        return { ...DEFAULT_FIREBASE_CONFIG };
+      }
+
+      function saveConfig(next) {
+        config = next;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (_) {}
+      }
+
+      function normalizeUrl(url) {
+        return (url || '').trim().replace(/\/+$/, '');
+      }
+
+      // ======================================================================
+      // 2. THUẬT TOÁN AI ANOMALY DETECTION (Z-SCORE + TƯƠNG QUAN ĐA BIẾN)
+      // ======================================================================
+      function computeAiAnomaly(latest, series) {
+        let score = 8;
+        let reasons = [];
+
+        if (series.length >= 6) {
+          const window = series.slice(-20);
+          const calcZ = (arr, key, val) => {
+            const vals = arr.map(p => p[key]);
+            const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+            const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / vals.length;
+            const std = Math.max(Math.sqrt(variance), 1.5);
+            return (val - mean) / std;
+          };
+
+          const zVoc = calcZ(window, 'voc', latest.voc);
+          const zDust = calcZ(window, 'dust', latest.dust);
+          const zNoise = calcZ(window, 'noise', latest.noise);
+
+          if (zVoc > 1.8) score += Math.min(35, Math.round(zVoc * 12));
+          if (zDust > 1.8) score += Math.min(25, Math.round(zDust * 10));
+          if (zNoise > 2.0) score += Math.min(15, Math.round(zNoise * 7));
+
+          // Luật AI đa biến: Bụi + VOC cùng tăng đột ngột -> nghi ngờ hỏng/tắc hệ thống hút mùi
+          if (zVoc > 1.5 && zDust > 1.5) {
+            score += 20;
+            reasons.push('Bụi & VOC tăng đồng thời (nghi tắc quạt hút)');
+          }
+        }
+
+        if (latest.voc >= THRESHOLDS.vocDanger) {
+          score = Math.max(score, 78);
+          reasons.push('Nồng độ VOC vượt ngưỡng nguy hiểm');
+        } else if (latest.voc >= THRESHOLDS.vocWarn) {
+          score = Math.max(score, 34);
+          reasons.push('Phát hiện VOC tăng nhẹ');
+        }
+
+        if (latest.dust >= THRESHOLDS.dustWarn) {
+          score = Math.max(score, latest.dust >= THRESHOLDS.dustDanger ? 75 : 38);
+          reasons.push('Mật độ bụi cao su tăng cao');
+        }
+
+        if (latest.noise >= THRESHOLDS.noiseDanger) {
+          score = Math.max(score, 68);
+          reasons.push('Tiếng ồn vượt chuẩn 85 dB(A)');
+        }
+
+        if (latest.smokeAlarm || latest.smoke >= THRESHOLDS.smokeDanger) {
+          score = 98;
+          reasons = ['CẢNH BÁO KHẨN CẤP: Phát hiện khói/nguy cơ cháy!'];
+        }
+
+        score = Math.max(0, Math.min(100, score));
+        return {
+          score,
+          reason: reasons.length ? reasons[0] : 'Các biến môi trường ổn định theo chuỗi thời gian'
+        };
+      }
+
+      // ======================================================================
+      // 3. VẼ SPARKLINE SVG & CẬP NHẬT GIAO DIỆN
+      // ======================================================================
+      function renderSparkline(svgId, values, colorHex) {
+        const svg = document.getElementById(svgId);
+        if (!svg || values.length < 2) return;
+        const w = 260, h = 32, pad = 3;
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const span = Math.max(max - min, 1);
+
+        const pts = values.map((v, i) => {
+          const x = (i / (values.length - 1)) * w;
+          const y = h - pad - ((v - min) / span) * (h - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+
+        svg.innerHTML = `<polyline fill="none" stroke="${colorHex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+      }
+
+      function setCardState(cardId, badgeId, level, label) {
+        const card = document.getElementById(cardId);
+        const badge = document.getElementById(badgeId);
+        card.classList.remove('state-warn', 'state-danger');
+        badge.classList.remove('badge-safe', 'badge-warn', 'badge-danger');
+
+        if (level >= 2) {
+          card.classList.add('state-danger');
+          badge.classList.add('badge-danger');
+          badge.textContent = `● ${label || 'Nguy hiểm'}`;
+        } else if (level === 1) {
+          card.classList.add('state-warn');
+          badge.classList.add('badge-warn');
+          badge.textContent = `● ${label || 'Chú ý'}`;
+        } else {
+          badge.classList.add('badge-safe');
+          badge.textContent = `● ${label || 'An toàn'}`;
+        }
+      }
+
+      function levelColorCss(lvl) {
+        if (lvl >= 2) return 'var(--danger)';
+        if (lvl === 1) return 'var(--warn)';
+        return 'var(--safe)';
+      }
+
+      function addAlertLog(text, severity) {
+        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (alertLogs.length > 0 && alertLogs[0].text === text) return;
+        alertLogs.unshift({ time: nowStr, text, severity });
+        if (alertLogs.length > 15) alertLogs.pop();
+
+        const list = document.getElementById('alertLogList');
+        list.innerHTML = alertLogs.map(item =>
+          `<li class="log-item ${item.severity}">
+            <span class="log-time">${item.time}</span>
+            <span>${item.text}</span>
+          </li>`
+        ).join('');
+      }
+
+      function renderTelemetry(d) {
+        lastDataReceivedAt = Date.now();
+        document.getElementById('lastUpdated').textContent = new Date(d.tsMs || Date.now()).toLocaleTimeString('vi-VN');
+        document.getElementById('rssiText').textContent = (d.rssi ? `${d.rssi} dBm` : 'N/A');
+
+        // Tính cấp độ từng thông số
+        const lvlTemp = (d.temp >= THRESHOLDS.tempDanger || d.hum >= THRESHOLDS.humDanger) ? 2 :
+                        (d.temp >= THRESHOLDS.tempWarn || d.hum >= THRESHOLDS.humWarn) ? 1 : 0;
+        const lvlDust = d.dust >= THRESHOLDS.dustDanger ? 2 : d.dust >= THRESHOLDS.dustWarn ? 1 : 0;
+        const lvlVoc  = d.voc  >= THRESHOLDS.vocDanger  ? 2 : d.voc  >= THRESHOLDS.vocWarn  ? 1 : 0;
+        const lvlNoise= d.noise>= THRESHOLDS.noiseDanger? 2 : d.noise>= THRESHOLDS.noiseWarn ? 1 : 0;
+        const lvlSmoke= (d.smokeAlarm || d.smoke >= THRESHOLDS.smokeDanger) ? 3 :
+                        d.smoke >= THRESHOLDS.smokeWarn ? 1 : 0;
+
+        // Card 1: Nhiệt độ & Độ ẩm
+        document.getElementById('valTemp').innerHTML =
+          `${Number(d.temp).toFixed(1)} <span class="kpi-unit">°C</span> & ${Math.round(d.hum)}<span class="kpi-unit">% RH</span>`;
+        document.getElementById('valPress').textContent = `Áp suất ${Math.round(d.press)} hPa`;
+        setCardState('cardTemp', 'badgeTemp', lvlTemp);
+        renderSparkline('sparkTemp', historyPoints.slice(-16).map(p => p.temp), lvlTemp ? '#D97706' : '#10B981');
+
+        // Card 2: Bụi Sharp
+        document.getElementById('valDust').textContent = Math.round(d.dust);
+        setCardState('cardDust', 'badgeDust', lvlDust);
+        const barDust = document.getElementById('barDust');
+        barDust.style.width = `${Math.min(100, (d.dust / 300) * 100)}%`;
+        barDust.style.background = levelColorCss(lvlDust);
+
+        // Card 3: MQ-135 VOC
+        document.getElementById('valVoc').textContent = Math.round(d.voc);
+        setCardState('cardVoc', 'badgeVoc', lvlVoc);
+        renderSparkline('sparkVoc', historyPoints.slice(-16).map(p => p.voc), lvlVoc >= 2 ? '#DC2626' : (lvlVoc === 1 ? '#F59E0B' : '#10B981'));
+
+        // Card 4: INMP441 Noise
+        document.getElementById('valNoise').textContent = Number(d.noise).toFixed(1);
+        setCardState('cardNoise', 'badgeNoise', lvlNoise);
+        const barNoise = document.getElementById('barNoise');
+        barNoise.style.width = `${Math.min(100, (d.noise / 110) * 100)}%`;
+        barNoise.style.background = levelColorCss(lvlNoise);
+
+        // Card 5: MQ-2 Smoke
+        document.getElementById('valSmokePpm').textContent = Math.round(d.smoke);
+        document.getElementById('valSmokeDo').textContent = d.smokeAlarm ? 'KÍCH HOẠT' : 'An toàn';
+        document.getElementById('valSmokeText').textContent = lvlSmoke >= 2 ? 'PHÁT HIỆN CHÁY!' : (lvlSmoke === 1 ? 'Có khói nhẹ' : 'Bình thường');
+        document.getElementById('valSmokeText').style.color = lvlSmoke >= 2 ? 'var(--danger-dark)' : (lvlSmoke === 1 ? 'var(--warn-dark)' : 'var(--text-primary)');
+        setCardState('cardSmoke', 'badgeSmoke', lvlSmoke, lvlSmoke >= 2 ? 'Báo cháy!' : (lvlSmoke === 1 ? 'Chú ý' : 'An toàn'));
+        const barSmoke = document.getElementById('barSmoke');
+        barSmoke.style.width = `${Math.min(100, (d.smoke / 700) * 100)}%`;
+        barSmoke.style.background = levelColorCss(lvlSmoke);
+
+        // Card 6: AI Anomaly Score
+        const ai = computeAiAnomaly(d, historyPoints);
+        const lvlAi = ai.score >= 65 ? 2 : (ai.score >= 30 ? 1 : 0);
+        document.getElementById('valAiScore').textContent = ai.score;
+        document.getElementById('valAiReason').textContent = ai.reason;
+        setCardState('cardAi', 'badgeAi', lvlAi, lvlAi >= 2 ? 'Bất thường' : (lvlAi === 1 ? 'Theo dõi' : 'Ổn định'));
+        const barAi = document.getElementById('barAi');
+        barAi.style.width = `${ai.score}%`;
+        barAi.style.background = levelColorCss(lvlAi);
+
+        // Overall Status Pill
+        const maxLvl = Math.max(lvlTemp, lvlDust, lvlVoc, lvlNoise, lvlSmoke);
+        const overallPill = document.getElementById('overallStatusPill');
+        overallPill.className = 'pill ' + (maxLvl >= 2 ? 'pill-danger' : maxLvl === 1 ? 'pill-warn' : 'pill-safe');
+        if (lvlSmoke >= 2) overallPill.textContent = 'TRẠNG THÁI: BÁO CHÁY KHẨN CẤP';
+        else if (maxLvl >= 2) overallPill.textContent = 'TRẠNG THÁI: NGUY HIỂM';
+        else if (maxLvl === 1) overallPill.textContent = lvlVoc === 1 ? 'TRẠNG THÁI: CHÚ Ý (VOC TĂNG)' : 'TRẠNG THÁI: CHÚ Ý';
+        else overallPill.textContent = 'TRẠNG THÁI: AN TOÀN';
+
+        // QCVN Badges & AI Directives
+        const qNoise = document.getElementById('qcvnNoiseBadge');
+        qNoise.className = 'qcvn-badge' + (lvlNoise >= 2 ? ' danger' : lvlNoise === 1 ? ' warn' : '');
+        qNoise.textContent = (lvlNoise >= 2 ? '✕ ' : '✓ ') + 'QCVN 24:2016/BYT';
+
+        const qVoc = document.getElementById('qcvnVocBadge');
+        qVoc.className = 'qcvn-badge' + (lvlVoc >= 2 ? ' danger' : lvlVoc === 1 ? ' warn' : '');
+        qVoc.textContent = (lvlVoc >= 2 ? '✕ ' : '✓ ') + 'QCVN 03:2019/BYT';
+
+        const directives = [];
+        if (lvlSmoke >= 2) {
+          directives.push({ col: 'var(--danger)', txt: 'KHẨN CẤP: Phát hiện khói/cháy tại khu vực máy ép — Ngắt điện tổng & sơ tán ngay!' });
+        }
+        if (lvlVoc >= 1) {
+          directives.push({ col: 'var(--warn)', txt: 'Tăng cường quạt thông gió khu vực pha keo & kiểm tra nắp đậy thùng dung môi.' });
+        }
+        if (lvlDust >= 1) {
+          directives.push({ col: 'var(--warn)', txt: 'Đeo khẩu trang chống bụi mịn (N95) & kiểm tra màng lọc bụi máy mài.' });
+        }
+        if (lvlNoise >= 1) {
+          directives.push({ col: 'var(--warn)', txt: 'Trang bị chụp tai chống ồn khi vận hành máy dập (> 80 dB).' });
+        }
+        if (directives.length === 0) {
+          directives.push({ col: 'var(--safe)', txt: 'Các thông số môi trường đạt chuẩn QCVN, duy trì vận hành bình thường.' });
+          directives.push({ col: 'var(--safe)', txt: 'Thuật toán AI đang giám sát tương quan Bụi & VOC theo thời gian thực.' });
+        }
+        document.getElementById('aiDirectivesList').innerHTML = directives.map(item =>
+          `<li><span class="ai-bullet" style="background:${item.col};"></span><span>${item.txt}</span></li>`
+        ).join('');
+
+        // Ghi log khi có vượt ngưỡng
+        if (lvlSmoke >= 2) addAlertLog(`BÁO CHÁY MQ-2: Khói đạt ${Math.round(d.smoke)} ppm`, 'danger');
+        else if (lvlVoc >= 2) addAlertLog(`VOC vượt ngưỡng nguy hiểm (${Math.round(d.voc)} ppm)`, 'danger');
+        else if (lvlVoc === 1) addAlertLog(`VOC vượt 300 ppm (Mức chú ý: ${Math.round(d.voc)} ppm)`, 'warn');
+        else if (lvlNoise >= 2) addAlertLog(`Tiếng ồn vượt QCVN 85 dB (${Number(d.noise).toFixed(1)} dB)`, 'danger');
+
+        // Đồng bộ lại trạng thái còi từ ESP32 nếu có
+        if (typeof d.buzzerMuted === 'boolean') {
+          buzzerState.buzzerMute = d.buzzerMuted;
+          document.getElementById('buzzerMuteToggle').checked = d.buzzerMuted;
+        }
+      }
+
+      // ======================================================================
+      // 4. BIỂU ĐỒ CHART.JS & XUẤT CSV
+      // ======================================================================
+      function initChart() {
+        const canvas = document.getElementById('telemetryChart');
+        if (!window.Chart) {
+          canvas.parentElement.innerHTML = '<div style="padding:40px;text-align:center;color:#64748B;">Không tải được thư viện Chart.js (kiểm tra kết nối Internet). Dữ liệu số vẫn cập nhật bình thường.</div>';
+          return;
+        }
+        chartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          plugins: [{
+            id: 'legendSpacing',
+            beforeInit(chart) {
+              const origFit = chart.legend.fit;
+              chart.legend.fit = function fit() {
+                origFit.bind(chart.legend)();
+                this.height += 12;
+              };
+            }
+          }],
+          data: {
+            labels: [],
+            datasets: [
+              { label: 'Bụi (µg/m³)', data: [], borderColor: '#64748B', backgroundColor: 'rgba(100,116,139,0.08)', tension: 0.35, borderWidth: 2, pointRadius: 2 },
+              { label: 'VOC (ppm)', data: [], borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.10)', tension: 0.35, borderWidth: 2.2, pointRadius: 2 },
+              { label: 'Tiếng ồn (dBA)', data: [], borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.08)', tension: 0.35, borderWidth: 2, pointRadius: 2 },
+              { label: 'Nhiệt độ (°C)', data: [], borderColor: '#3B82F6', backgroundColor: 'rgba(59,130,246,0.08)', tension: 0.35, borderWidth: 2, pointRadius: 2 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12 } } }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { maxTicksLimit: 7, font: { size: 11 }, color: '#64748B' } },
+              y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 11 }, color: '#64748B' } }
+            }
+          }
+        });
+      }
+
+      function updateChart() {
+        if (!chartInstance) return;
+        const limitMap = { '15m': 24, '1h': 45, '6h': 80, '24h': 120 };
+        const slice = historyPoints.slice(-(limitMap[currentRange] || 24));
+
+        chartInstance.data.labels = slice.map(p => new Date(p.tsMs).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+        chartInstance.data.datasets[0].data = slice.map(p => Math.round(p.dust));
+        chartInstance.data.datasets[1].data = slice.map(p => Math.round(p.voc));
+        chartInstance.data.datasets[2].data = slice.map(p => Number(p.noise).toFixed(1));
+        chartInstance.data.datasets[3].data = slice.map(p => Number(p.temp).toFixed(1));
+        chartInstance.update('none');
+      }
+
+      function exportCsv() {
+        if (historyPoints.length === 0) return;
+        const header = 'timestamp,temp_c,hum_pct,press_hpa,dust_ugm3,voc_ppm,smoke_ppm,noise_dba\n';
+        const rows = historyPoints.map(p =>
+          `${new Date(p.tsMs).toISOString()},${p.temp.toFixed(1)},${p.hum.toFixed(1)},${p.press.toFixed(1)},${p.dust.toFixed(1)},${Math.round(p.voc)},${Math.round(p.smoke)},${p.noise.toFixed(1)}`
+        ).join('\n');
+        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `rubber_guard_${config.stationId}_${Date.now()}.csv`;
+        link.click();
+      }
+
+      // ======================================================================
+      // 5. KẾT NỐI TRỰC TIẾP FIREBASE REALTIME DATABASE
+      // ======================================================================
+      function stopAllStreams() {
+        if (offlineCheckTimer) { clearInterval(offlineCheckTimer); offlineCheckTimer = null; }
+        if (eventSource) { eventSource.close(); eventSource = null; }
+      }
+
+      function buildFbUrl(subPath, extraQuery) {
+        const base = normalizeUrl(config.fbUrl);
+        let url = `${base}/stations/${encodeURIComponent(config.stationId)}${subPath}.json`;
+        const params = [];
+        if (config.fbAuth) params.push(`auth=${encodeURIComponent(config.fbAuth)}`);
+        if (extraQuery) params.push(extraQuery);
+        if (params.length) url += '?' + params.join('&');
+        return url;
+      }
+
+      function showUnconfiguredState() {
+        stopAllStreams();
+        document.getElementById('setupBar').classList.remove('hidden');
+        const badge = document.getElementById('connBadge');
+        badge.className = 'pill pill-warn';
+        document.getElementById('connText').textContent = 'CHƯA CẤU HÌNH FIREBASE';
+        addAlertLog('Chưa cấu hình Firebase Realtime Database URL — bấm "Cài đặt Firebase" để kết nối.', 'warn');
+      }
+
+      async function startFirebaseLive() {
+        stopAllStreams();
+        const base = normalizeUrl(config.fbUrl);
+        if (!base) {
+          showUnconfiguredState();
+          return;
+        }
+
+        document.getElementById('setupBar').classList.add('hidden');
+        const badge = document.getElementById('connBadge');
+        badge.className = 'pill pill-warn';
+        document.getElementById('connText').textContent = 'ĐANG KẾT NỐI...';
+        lastDataReceivedAt = 0;
+
+        // 1. Tải lịch sử gần nhất từ Firebase
+        try {
+          const res = await fetch(buildFbUrl('/history', 'orderBy=%22$key%22&limitToLast=80'));
+          const data = await res.json();
+          historyPoints = [];
+          if (data && typeof data === 'object') {
+            Object.values(data).forEach(item => {
+              if (item && typeof item.temp === 'number') {
+                historyPoints.push({
+                  tsMs: item.ts || Date.now(),
+                  temp: item.temp || 0, hum: item.hum || 0, press: item.press || 1008,
+                  dust: item.dust || 0, voc: item.voc || 0, smoke: item.smoke || 0,
+                  smokeAlarm: !!item.smokeAlarm, noise: item.noise || 0, rssi: item.rssi || 0
+                });
+              }
+            });
+            updateChart();
+          }
+        } catch (err) {
+          addAlertLog('Không tải được lịch sử Firebase: kiểm tra URL/Rules', 'warn');
+        }
+
+        // 2. Đăng ký lắng nghe Realtime qua SSE (EventSource)
+        eventSource = new EventSource(buildFbUrl('/latest'));
+        const handleIncoming = (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            const d = payload && payload.data !== undefined ? payload.data : payload;
+            if (!d || typeof d.temp !== 'number') {
+              badge.className = 'pill pill-warn';
+              document.getElementById('connText').textContent = 'ĐÃ KẾT NỐI • CHỜ ESP32';
+              return;
+            }
+
+            badge.className = 'pill pill-safe';
+            document.getElementById('connText').textContent = 'TRỰC TUYẾN • ESP32';
+            const pt = {
+              tsMs: typeof d.ts === 'number' ? d.ts : Date.now(),
+              temp: d.temp, hum: d.hum || 0, press: d.press || 1008,
+              dust: d.dust || 0, voc: d.voc || 0, smoke: d.smoke || 0,
+              smokeAlarm: !!d.smokeAlarm, noise: d.noise || 0, rssi: d.rssi || 0,
+              buzzerMuted: d.buzzerMuted
+            };
+            historyPoints.push(pt);
+            if (historyPoints.length > 150) historyPoints.shift();
+            renderTelemetry(pt);
+            updateChart();
+          } catch (_) {}
+        };
+        eventSource.addEventListener('put', handleIncoming);
+        eventSource.addEventListener('patch', handleIncoming);
+        eventSource.onerror = () => {
+          badge.className = 'pill pill-danger';
+          document.getElementById('connText').textContent = 'LỖI KẾT NỐI FIREBASE';
+        };
+
+        // 3. Tự phát hiện ESP32 mất kết nối (> 15 giây không gửi dữ liệu mới)
+        offlineCheckTimer = setInterval(() => {
+          if (lastDataReceivedAt > 0 && Date.now() - lastDataReceivedAt > 15000) {
+            badge.className = 'pill pill-neutral';
+            document.getElementById('connText').textContent = 'MẤT KẾT NỐI ESP32';
+          }
+        }, 4000);
+      }
+
+      async function pushBuzzerControl() {
+        const syncEl = document.getElementById('buzzerSyncState');
+        if (!normalizeUrl(config.fbUrl)) {
+          syncEl.textContent = 'Chưa cấu hình Firebase';
+          openModal();
+          return;
+        }
+        syncEl.textContent = 'Đang gửi...';
+        try {
+          const res = await fetch(buildFbUrl('/control'), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buzzerState)
+          });
+          syncEl.textContent = res.ok ? 'Đã đồng bộ ESP32 ✓' : 'Lỗi đồng bộ';
+          addAlertLog(`Đã gửi lệnh điều khiển còi xuống ESP32 (Mute=${buzzerState.buzzerMute})`, 'normal');
+        } catch (_) {
+          syncEl.textContent = 'Lỗi mạng';
+        }
+      }
+
+      // ======================================================================
+      // 6. SỰ KIỆN GIAO DIỆN & KHỞI TẠO
+      // ======================================================================
+      function openModal() {
+        document.getElementById('cfgFbUrl').value = config.fbUrl || '';
+        document.getElementById('cfgStationId').value = config.stationId || 'station_01';
+        document.getElementById('cfgFbAuth').value = config.fbAuth || '';
+        document.getElementById('settingsModal').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+
+      document.getElementById('openSettingsBtn').addEventListener('click', openModal);
+      document.getElementById('quickConnectBtn').addEventListener('click', openModal);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        const next = {
+          fbUrl: normalizeUrl(document.getElementById('cfgFbUrl').value),
+          stationId: (document.getElementById('cfgStationId').value || 'station_01').trim(),
+          fbAuth: document.getElementById('cfgFbAuth').value.trim()
+        };
+        if (!next.fbUrl) {
+          alert('Vui lòng nhập Firebase Realtime Database URL!');
+          return;
+        }
+        saveConfig(next);
+        document.getElementById('stationTitle').textContent = `Trạm Giám Sát Xưởng Cao Su (${next.stationId})`;
+        closeModal();
+        startFirebaseLive();
+      });
+
+      document.querySelectorAll('#rangeTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#rangeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentRange = btn.dataset.range;
+          updateChart();
+        });
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+      document.getElementById('buzzerMuteToggle').addEventListener('change', (e) => {
+        buzzerState.buzzerMute = e.target.checked;
+        pushBuzzerControl();
+      });
+
+      document.getElementById('buzzerTestBtn').addEventListener('click', (e) => {
+        buzzerState.buzzerManualTest = !buzzerState.buzzerManualTest;
+        e.target.textContent = buzzerState.buzzerManualTest ? 'Dừng còi thử' : 'Bật còi thử';
+        pushBuzzerControl();
+      });
+
+      // Khởi chạy ban đầu
+      initChart();
+      document.getElementById('stationTitle').textContent = `Trạm Giám Sát Xưởng Cao Su (${config.stationId || 'station_01'})`;
+      startFirebaseLive();
+    })();
+  </script>
+</body>
+</html>
