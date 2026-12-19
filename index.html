@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rubber Guard AI — Giám Sát An Toàn Xưởng Cao Su</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ECFDF5' stroke='%23A7F3D0' stroke-width='3'/%3E%3Cpath d='M32 52s16-8 16-20V18l-16-6-16 6v14c0 12 16 20 16 20z' fill='%2310B981' stroke='%23059669' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='m25 32 5 5 10-10' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ECFDF5' stroke='%23A7F3D0' stroke-width='3'/%3E%3Cpath d='M32 52s16-8 16-20V18l-16-6-16 6v14c0 12 16 20 16 20z' fill='%2310B981' stroke='%23059669' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='m25 32 5 5 10-10' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#059669" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -711,10 +714,10 @@
           <span class="status-badge badge-safe" id="badgeNoise">● An toàn</span>
         </div>
         <div class="kpi-value"><span id="valNoise">--.-</span><span class="kpi-unit">dB(A)</span></div>
-        <div class="kpi-sub">QCVN 24:2016/BYT: tối đa 85 dB(A) / 8h</div>
+        <div class="kpi-sub">Ngưỡng xưởng: &gt; 90 dB (Chú ý) | &gt; 110 dB (Nguy hiểm)</div>
         <div class="progress-wrap" style="margin-top: 18px;">
           <div class="progress-fill" id="barNoise" style="width: 0%;"></div>
-          <div class="qcvn-tick" style="left: 77.2%;"><span class="qcvn-tick-label">85 dB</span></div>
+          <div class="qcvn-tick" style="left: 91.7%;"><span class="qcvn-tick-label">110 dB</span></div>
         </div>
       </article>
 
@@ -886,11 +889,11 @@
 
       const STORAGE_KEY = 'rubber_guard_ai_cfg_v2';
       const THRESHOLDS = {
-        tempWarn: 35, tempDanger: 42,
+        tempWarn: 37, tempDanger: 42,
         humWarn: 80, humDanger: 90,
         dustWarn: 100, dustDanger: 250,
         vocWarn: 300, vocDanger: 600,
-        noiseWarn: 80, noiseDanger: 85,
+        noiseWarn: 90, noiseDanger: 110,
         smokeWarn: 300, smokeDanger: 600
       };
 
@@ -976,9 +979,9 @@
           reasons.push('Mật độ bụi cao su tăng cao');
         }
 
-        if (latest.noise >= THRESHOLDS.noiseDanger) {
+        if (latest.noise > THRESHOLDS.noiseDanger) {
           score = Math.max(score, 68);
-          reasons.push('Tiếng ồn vượt chuẩn 85 dB(A)');
+          reasons.push('Tiếng ồn vượt ngưỡng nguy hiểm 110 dB(A)');
         }
 
         if (latest.smokeAlarm || latest.smoke >= THRESHOLDS.smokeDanger) {
@@ -1060,11 +1063,11 @@
         document.getElementById('rssiText').textContent = (d.rssi ? `${d.rssi} dBm` : 'N/A');
 
         // Tính cấp độ từng thông số
-        const lvlTemp = (d.temp >= THRESHOLDS.tempDanger || d.hum >= THRESHOLDS.humDanger) ? 2 :
-                        (d.temp >= THRESHOLDS.tempWarn || d.hum >= THRESHOLDS.humWarn) ? 1 : 0;
+        const lvlTemp = (d.temp > THRESHOLDS.tempDanger || d.hum >= THRESHOLDS.humDanger) ? 2 :
+                        (d.temp > THRESHOLDS.tempWarn || d.hum >= THRESHOLDS.humWarn) ? 1 : 0;
         const lvlDust = d.dust >= THRESHOLDS.dustDanger ? 2 : d.dust >= THRESHOLDS.dustWarn ? 1 : 0;
         const lvlVoc  = d.voc  >= THRESHOLDS.vocDanger  ? 2 : d.voc  >= THRESHOLDS.vocWarn  ? 1 : 0;
-        const lvlNoise= d.noise>= THRESHOLDS.noiseDanger? 2 : d.noise>= THRESHOLDS.noiseWarn ? 1 : 0;
+        const lvlNoise= d.noise > THRESHOLDS.noiseDanger? 2 : d.noise > THRESHOLDS.noiseWarn ? 1 : 0;
         const lvlSmoke= (d.smokeAlarm || d.smoke >= THRESHOLDS.smokeDanger) ? 3 :
                         d.smoke >= THRESHOLDS.smokeWarn ? 1 : 0;
 
@@ -1091,7 +1094,7 @@
         document.getElementById('valNoise').textContent = Number(d.noise).toFixed(1);
         setCardState('cardNoise', 'badgeNoise', lvlNoise);
         const barNoise = document.getElementById('barNoise');
-        barNoise.style.width = `${Math.min(100, (d.noise / 110) * 100)}%`;
+        barNoise.style.width = `${Math.min(100, (d.noise / 120) * 100)}%`;
         barNoise.style.background = levelColorCss(lvlNoise);
 
         // Card 5: MQ-2 Smoke
@@ -1143,7 +1146,7 @@
           directives.push({ col: 'var(--warn)', txt: 'Đeo khẩu trang chống bụi mịn (N95) & kiểm tra màng lọc bụi máy mài.' });
         }
         if (lvlNoise >= 1) {
-          directives.push({ col: 'var(--warn)', txt: 'Trang bị chụp tai chống ồn khi vận hành máy dập (> 80 dB).' });
+          directives.push({ col: 'var(--warn)', txt: 'Trang bị chụp tai chống ồn khi vận hành máy dập (> 90 dB).' });
         }
         if (directives.length === 0) {
           directives.push({ col: 'var(--safe)', txt: 'Các thông số môi trường đạt chuẩn QCVN, duy trì vận hành bình thường.' });
@@ -1157,7 +1160,7 @@
         if (lvlSmoke >= 2) addAlertLog(`BÁO CHÁY MQ-2: Khói đạt ${Math.round(d.smoke)} ppm`, 'danger');
         else if (lvlVoc >= 2) addAlertLog(`VOC vượt ngưỡng nguy hiểm (${Math.round(d.voc)} ppm)`, 'danger');
         else if (lvlVoc === 1) addAlertLog(`VOC vượt 300 ppm (Mức chú ý: ${Math.round(d.voc)} ppm)`, 'warn');
-        else if (lvlNoise >= 2) addAlertLog(`Tiếng ồn vượt QCVN 85 dB (${Number(d.noise).toFixed(1)} dB)`, 'danger');
+        else if (lvlNoise >= 2) addAlertLog(`Tiếng ồn vượt ngưỡng nguy hiểm 110 dB (${Number(d.noise).toFixed(1)} dB)`, 'danger');
 
         // Đồng bộ lại trạng thái còi từ ESP32 nếu có
         if (typeof d.buzzerMuted === 'boolean') {
