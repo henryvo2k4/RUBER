@@ -578,7 +578,166 @@
       margin-top: 18px;
     }
 
+    /* Main Navigation Tabs */
+    .main-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .main-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .main-tab-btn:hover { color: var(--text-primary); background: #F1F5F9; }
+    .main-tab-btn.active {
+      background: var(--sky);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+    }
+    .tab-panel.hidden { display: none; }
+
+    /* Standalone LED Remote Tab */
+    .led-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .led-preview-strip {
+      height: 58px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      margin: 14px 0 18px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .led-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .led-swatches {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .led-swatch {
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .led-swatch:hover { transform: scale(1.06); }
+    .led-swatch.active { border-color: var(--text-primary); }
+    .led-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .led-color-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .led-color-wrap input[type="color"] {
+      width: 48px;
+      height: 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #FFF;
+      cursor: pointer;
+      padding: 2px;
+    }
+    .led-hex-input {
+      width: 112px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      background: #F8FAFC;
+    }
+    .led-modes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .led-mode-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #F8FAFC;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .led-mode-btn.active {
+      background: var(--sky);
+      color: #FFFFFF;
+      border-color: var(--sky);
+    }
+    .led-api-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .led-api-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .led-api-note code {
+      background: #F1F5F9;
+      color: var(--text-primary);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
     @media (max-width: 1060px) {
+      .led-grid { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lower-grid { grid-template-columns: 1fr; }
     }
@@ -642,6 +801,24 @@
       <button class="btn btn-sm btn-primary" id="quickConnectBtn" type="button">Nhập link Firebase</button>
     </div>
 
+    <!-- MAIN TAB SWITCHER -->
+    <nav class="main-tabs" role="tablist" aria-label="Chuyển khu vực">
+      <button class="main-tab-btn active" id="tabBtnMonitor" data-tab="monitor" type="button" role="tab" aria-selected="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Giám sát Xưởng
+      </button>
+      <button class="main-tab-btn" id="tabBtnLed" data-tab="led" type="button" role="tab" aria-selected="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        LED Độc lập (API)
+      </button>
+    </nav>
+
+    <!-- TAB 1: GIÁM SÁT XƯỞNG -->
+    <div id="panelMonitor" class="tab-panel">
     <!-- KPI GRID (6 CARDS) -->
     <section class="kpi-grid">
       <!-- Card 1: BME280 -->
@@ -843,6 +1020,94 @@
         <ul class="log-list" id="alertLogList"></ul>
       </div>
     </section>
+    </div>
+
+    <!-- TAB 2: ĐIỀU KHIỂN LED WS2812B ĐỘC LẬP (KHÔNG LIÊN QUAN LOGIC CẢM BIẾN) -->
+    <div id="panelLed" class="tab-panel hidden">
+      <div class="led-grid">
+        <div class="card">
+          <div class="section-head" style="margin-bottom: 6px;">
+            <div class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--safe-dark)" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              </svg>
+              <span>Điều khiển LED WS2812B (GPIO32)</span>
+            </div>
+            <span class="pill pill-safe" id="ledSyncBadge">Sẵn sàng</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted);">
+            Hoạt động tách biệt hoàn toàn qua nhánh API <code>/led_remote.json</code> — không ảnh hưởng cảm biến, màn hình TFT hay còi báo động.
+          </div>
+
+          <div class="led-preview-strip" id="ledPreviewStrip">LED ĐANG TẮT</div>
+
+          <div class="led-row">
+            <div>
+              <div class="control-label">Nguồn đèn LED</div>
+              <div class="control-sub">Bật hoặc tắt toàn bộ dải LED WS2812B</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ledPowerToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <span class="led-label">Chọn nhanh màu sắc</span>
+          <div class="led-swatches">
+            <button class="led-swatch" data-hex="#EF4444" style="background:#EF4444" title="Đỏ" type="button"></button>
+            <button class="led-swatch" data-hex="#F97316" style="background:#F97316" title="Cam" type="button"></button>
+            <button class="led-swatch" data-hex="#FACC15" style="background:#FACC15" title="Vàng" type="button"></button>
+            <button class="led-swatch" data-hex="#10B981" style="background:#10B981" title="Xanh lá" type="button"></button>
+            <button class="led-swatch" data-hex="#06B6D4" style="background:#06B6D4" title="Cyan" type="button"></button>
+            <button class="led-swatch" data-hex="#3B82F6" style="background:#3B82F6" title="Xanh dương" type="button"></button>
+            <button class="led-swatch" data-hex="#A855F7" style="background:#A855F7" title="Tím" type="button"></button>
+            <button class="led-swatch" data-hex="#FFF7ED" style="background:#FFF7ED;border:1px solid #CBD5E1" title="Trắng ấm" type="button"></button>
+          </div>
+
+          <div class="led-row">
+            <div class="led-color-wrap">
+              <input type="color" id="ledColorPicker" value="#10B981" />
+              <input type="text" class="led-hex-input" id="ledHexInput" value="#10B981" maxlength="7" />
+            </div>
+            <div style="flex:1;min-width:180px;">
+              <span class="led-label" style="margin-bottom:4px;">Độ sáng: <strong id="ledBrightVal">90</strong> / 128</span>
+              <input type="range" id="ledBrightRange" min="0" max="128" value="90" style="width:100%;accent-color:var(--sky);" />
+            </div>
+          </div>
+
+          <span class="led-label">Hiệu ứng</span>
+          <div class="led-modes">
+            <button class="led-mode-btn active" data-mode="solid" type="button">Sáng tĩnh</button>
+            <button class="led-mode-btn" data-mode="blink" type="button">Nhấp nháy</button>
+            <button class="led-mode-btn" data-mode="breathe" type="button">Thở dịu</button>
+            <button class="led-mode-btn" data-mode="rainbow" type="button">Cầu vồng</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-bottom: 6px;">
+            <div class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--indigo)" stroke-width="2">
+                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              </svg>
+              <span>API cho Web khác / AI gọi trực tiếp</span>
+            </div>
+            <button class="btn btn-sm" id="ledCopyCurlBtn" type="button">Copy curl</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted);">
+            Gửi HTTP <code>PATCH</code> hoặc <code>PUT</code> từ bất kỳ Web, Python hay AI Agent nào — giao diện này và ESP32 tự đồng bộ theo realtime.
+          </div>
+          <pre class="led-api-box" id="ledCurlPreview"></pre>
+          <div class="led-api-note">
+            <strong>Tham số hỗ trợ:</strong><br/>
+            • <code>on</code>: <code>true</code> / <code>false</code> (bật hoặc tắt LED)<br/>
+            • <code>hex</code>: <code>"#RRGGBB"</code> (hoặc dùng <code>r</code>, <code>g</code>, <code>b</code> từ 0–255)<br/>
+            • <code>brightness</code>: <code>0</code> – <code>128</code> (khóa trần 50% bảo vệ nguồn)<br/>
+            • <code>mode</code>: <code>"solid"</code>, <code>"blink"</code>, <code>"breathe"</code>, <code>"rainbow"</code>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- FIREBASE SETTINGS MODAL -->
@@ -1399,6 +1664,7 @@
         document.getElementById('stationTitle').textContent = `Trạm Giám Sát Xưởng Cao Su (${next.stationId})`;
         closeModal();
         startFirebaseLive();
+        startLedStream();
       });
 
       document.querySelectorAll('#rangeTabs .tab-btn').forEach(btn => {
@@ -1423,10 +1689,222 @@
         pushBuzzerControl();
       });
 
+      // ======================================================================
+      // 7. CHUYỂN TAB & MODULE ĐIỀU KHIỂN LED ĐỘC LẬP (/led_remote.json)
+      // ======================================================================
+      function switchMainTab(tabName) {
+        const isLed = (tabName === 'led');
+        document.getElementById('tabBtnMonitor').classList.toggle('active', !isLed);
+        document.getElementById('tabBtnMonitor').setAttribute('aria-selected', String(!isLed));
+        document.getElementById('tabBtnLed').classList.toggle('active', isLed);
+        document.getElementById('tabBtnLed').setAttribute('aria-selected', String(isLed));
+        document.getElementById('panelMonitor').classList.toggle('hidden', isLed);
+        document.getElementById('panelLed').classList.toggle('hidden', !isLed);
+        if (!isLed && chartInstance) {
+          setTimeout(() => chartInstance.resize(), 50);
+        }
+      }
+
+      document.getElementById('tabBtnMonitor').addEventListener('click', () => {
+        history.replaceState(null, '', '#monitor');
+        switchMainTab('monitor');
+      });
+      document.getElementById('tabBtnLed').addEventListener('click', () => {
+        history.replaceState(null, '', '#led');
+        switchMainTab('led');
+      });
+
+      const ledState = {
+        on: false,
+        hex: '#10B981',
+        r: 16, g: 185, b: 129,
+        brightness: 90,
+        mode: 'solid'
+      };
+      let ledEventSource = null;
+      let ledPushTimer = null;
+
+      function buildLedRemoteUrl() {
+        const base = normalizeUrl(config.fbUrl);
+        if (!base) return '';
+        let url = `${base}/led_remote.json`;
+        if (config.fbAuth) url += `?auth=${encodeURIComponent(config.fbAuth)}`;
+        return url;
+      }
+
+      function hexToRgb(hex) {
+        const clean = (hex || '').replace('#', '').trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function renderLedUI() {
+        const preview = document.getElementById('ledPreviewStrip');
+        document.getElementById('ledPowerToggle').checked = !!ledState.on;
+        document.getElementById('ledColorPicker').value = ledState.hex;
+        document.getElementById('ledHexInput').value = ledState.hex.toUpperCase();
+        document.getElementById('ledBrightRange').value = ledState.brightness;
+        document.getElementById('ledBrightVal').textContent = ledState.brightness;
+
+        document.querySelectorAll('.led-swatch').forEach(el => {
+          el.classList.toggle('active', el.dataset.hex.toUpperCase() === ledState.hex.toUpperCase());
+        });
+        document.querySelectorAll('.led-mode-btn').forEach(el => {
+          el.classList.toggle('active', el.dataset.mode === ledState.mode);
+        });
+
+        if (!ledState.on || ledState.brightness === 0) {
+          preview.style.background = '#E2E8F0';
+          preview.style.color = '#475569';
+          preview.style.boxShadow = 'none';
+          preview.textContent = 'LED ĐANG TẮT';
+        } else if (ledState.mode === 'rainbow') {
+          preview.style.background = 'linear-gradient(90deg, #EF4444, #F59E0B, #10B981, #3B82F6, #A855F7)';
+          preview.style.color = '#FFFFFF';
+          preview.style.boxShadow = '0 6px 20px rgba(59,130,246,0.28)';
+          preview.textContent = `CẦU VỒNG • Độ sáng ${ledState.brightness}/128`;
+        } else {
+          preview.style.background = ledState.hex;
+          const lum = 0.299 * ledState.r + 0.587 * ledState.g + 0.114 * ledState.b;
+          preview.style.color = lum > 160 ? '#0F172A' : '#FFFFFF';
+          preview.style.boxShadow = `0 6px 20px ${ledState.hex}55`;
+          preview.textContent = `${ledState.hex.toUpperCase()} • ${ledState.mode.toUpperCase()} • ${ledState.brightness}/128`;
+        }
+
+        const apiUrl = buildLedRemoteUrl() || 'https://rubber-adf2d-default-rtdb.asia-southeast1.firebasedatabase.app/led_remote.json';
+        const payload = JSON.stringify({
+          on: ledState.on,
+          hex: ledState.hex.toUpperCase(),
+          r: ledState.r,
+          g: ledState.g,
+          b: ledState.b,
+          brightness: ledState.brightness,
+          mode: ledState.mode
+        });
+        document.getElementById('ledCurlPreview').textContent =
+`curl -X PATCH "${apiUrl}" \
+  -H "Content-Type: application/json" \
+  -d '${payload}'`;
+      }
+
+      function scheduleLedPush() {
+        renderLedUI();
+        clearTimeout(ledPushTimer);
+        ledPushTimer = setTimeout(pushLedState, 120);
+      }
+
+      async function pushLedState() {
+        const url = buildLedRemoteUrl();
+        const badge = document.getElementById('ledSyncBadge');
+        if (!url) {
+          badge.className = 'pill pill-warn';
+          badge.textContent = 'Chưa có URL Firebase';
+          return;
+        }
+        badge.className = 'pill pill-neutral';
+        badge.textContent = 'Đang gửi...';
+        try {
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ledState)
+          });
+          badge.className = res.ok ? 'pill pill-safe' : 'pill pill-danger';
+          badge.textContent = res.ok ? 'Đã đồng bộ ESP32 ✓' : 'Lỗi API';
+        } catch (_) {
+          badge.className = 'pill pill-danger';
+          badge.textContent = 'Lỗi mạng';
+        }
+      }
+
+      function startLedStream() {
+        if (ledEventSource) { ledEventSource.close(); ledEventSource = null; }
+        const url = buildLedRemoteUrl();
+        const badge = document.getElementById('ledSyncBadge');
+        if (!url) {
+          badge.className = 'pill pill-warn';
+          badge.textContent = 'Chưa cấu hình';
+          renderLedUI();
+          return;
+        }
+        ledEventSource = new EventSource(url);
+        const onLedEvent = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            const d = msg && msg.data !== undefined ? msg.data : msg;
+            badge.className = 'pill pill-safe';
+            badge.textContent = 'Trực tuyến ✓';
+            if (!d || typeof d !== 'object') return;
+            if (typeof d.on === 'boolean') ledState.on = d.on;
+            if (typeof d.hex === 'string' && hexToRgb(d.hex)) {
+              ledState.hex = d.hex.toUpperCase();
+              const rgb = hexToRgb(ledState.hex);
+              ledState.r = rgb.r; ledState.g = rgb.g; ledState.b = rgb.b;
+            } else if (typeof d.r === 'number' && typeof d.g === 'number' && typeof d.b === 'number') {
+              ledState.r = d.r; ledState.g = d.g; ledState.b = d.b;
+              ledState.hex = '#' + [d.r, d.g, d.b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('').toUpperCase();
+            }
+            if (typeof d.brightness === 'number') ledState.brightness = Math.max(0, Math.min(128, d.brightness));
+            if (typeof d.mode === 'string') ledState.mode = d.mode;
+            renderLedUI();
+          } catch (_) {}
+        };
+        ledEventSource.addEventListener('put', onLedEvent);
+        ledEventSource.addEventListener('patch', onLedEvent);
+        ledEventSource.onerror = () => {
+          badge.className = 'pill pill-danger';
+          badge.textContent = 'Mất kết nối Firebase';
+        };
+      }
+
+      function setLedHex(hex) {
+        const rgb = hexToRgb(hex);
+        if (!rgb) return;
+        ledState.hex = '#' + hex.replace('#', '').toUpperCase();
+        ledState.r = rgb.r; ledState.g = rgb.g; ledState.b = rgb.b;
+        ledState.on = true;
+        scheduleLedPush();
+      }
+
+      document.getElementById('ledPowerToggle').addEventListener('change', (e) => {
+        ledState.on = e.target.checked;
+        scheduleLedPush();
+      });
+      document.getElementById('ledColorPicker').addEventListener('input', (e) => setLedHex(e.target.value));
+      document.getElementById('ledHexInput').addEventListener('change', (e) => setLedHex(e.target.value));
+      document.querySelectorAll('.led-swatch').forEach(btn => {
+        btn.addEventListener('click', () => setLedHex(btn.dataset.hex));
+      });
+      document.getElementById('ledBrightRange').addEventListener('input', (e) => {
+        ledState.brightness = parseInt(e.target.value, 10);
+        scheduleLedPush();
+      });
+      document.querySelectorAll('.led-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ledState.mode = btn.dataset.mode;
+          ledState.on = true;
+          scheduleLedPush();
+        });
+      });
+      document.getElementById('ledCopyCurlBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById('ledCurlPreview').textContent);
+          document.getElementById('ledCopyCurlBtn').textContent = 'Đã copy ✓';
+          setTimeout(() => { document.getElementById('ledCopyCurlBtn').textContent = 'Copy curl'; }, 1500);
+        } catch (_) {}
+      });
+
       // Khởi chạy ban đầu
       initChart();
       document.getElementById('stationTitle').textContent = `Trạm Giám Sát Xưởng Cao Su (${config.stationId || 'station_01'})`;
       startFirebaseLive();
+      renderLedUI();
+      startLedStream();
+      if (window.location.hash === '#led') switchMainTab('led');
     })();
   </script>
 </body>
