@@ -1307,8 +1307,20 @@
         return 'var(--safe)';
       }
 
-      function addAlertLog(text, severity) {
-        const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      function formatDateTimeVN(tsMs) {
+        const dt = new Date(tsMs || Date.now());
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+      }
+
+      function formatCsvDateTime(tsMs) {
+        const dt = new Date(tsMs || Date.now());
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+      }
+
+      function addAlertLog(text, severity, tsMs) {
+        const nowStr = formatDateTimeVN(tsMs || Date.now());
         if (alertLogs.length > 0 && alertLogs[0].text === text) return;
         alertLogs.unshift({ time: nowStr, text, severity });
         if (alertLogs.length > 15) alertLogs.pop();
@@ -1324,7 +1336,7 @@
 
       function renderTelemetry(d) {
         lastDataReceivedAt = Date.now();
-        document.getElementById('lastUpdated').textContent = new Date(d.tsMs || Date.now()).toLocaleTimeString('vi-VN');
+        document.getElementById('lastUpdated').textContent = formatDateTimeVN(d.tsMs || Date.now());
         document.getElementById('rssiText').textContent = (d.rssi ? `${d.rssi} dBm` : 'N/A');
 
         // Tính cấp độ từng thông số
@@ -1422,10 +1434,10 @@
         ).join('');
 
         // Ghi log khi có vượt ngưỡng
-        if (lvlSmoke >= 2) addAlertLog(`BÁO CHÁY MQ-2: Khói đạt ${Math.round(d.smoke)} ppm`, 'danger');
-        else if (lvlVoc >= 2) addAlertLog(`VOC vượt ngưỡng nguy hiểm (${Math.round(d.voc)} ppm)`, 'danger');
-        else if (lvlVoc === 1) addAlertLog(`VOC vượt 300 ppm (Mức chú ý: ${Math.round(d.voc)} ppm)`, 'warn');
-        else if (lvlNoise >= 2) addAlertLog(`Tiếng ồn vượt ngưỡng nguy hiểm 110 dB (${Number(d.noise).toFixed(1)} dB)`, 'danger');
+        if (lvlSmoke >= 2) addAlertLog(`BÁO CHÁY MQ-2: Khói đạt ${Math.round(d.smoke)} ppm`, 'danger', d.tsMs);
+        else if (lvlVoc >= 2) addAlertLog(`VOC vượt ngưỡng nguy hiểm (${Math.round(d.voc)} ppm)`, 'danger', d.tsMs);
+        else if (lvlVoc === 1) addAlertLog(`VOC vượt 300 ppm (Mức chú ý: ${Math.round(d.voc)} ppm)`, 'warn', d.tsMs);
+        else if (lvlNoise >= 2) addAlertLog(`Tiếng ồn vượt ngưỡng nguy hiểm 110 dB (${Number(d.noise).toFixed(1)} dB)`, 'danger', d.tsMs);
 
         // Đồng bộ lại trạng thái còi từ ESP32 nếu có
         if (typeof d.buzzerMuted === 'boolean') {
@@ -1484,7 +1496,11 @@
         const limitMap = { '15m': 24, '1h': 45, '6h': 80, '24h': 120 };
         const slice = historyPoints.slice(-(limitMap[currentRange] || 24));
 
-        chartInstance.data.labels = slice.map(p => new Date(p.tsMs).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+        chartInstance.data.labels = slice.map(p => {
+          const dt = new Date(p.tsMs);
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+        });
         chartInstance.data.datasets[0].data = slice.map(p => Math.round(p.dust));
         chartInstance.data.datasets[1].data = slice.map(p => Math.round(p.voc));
         chartInstance.data.datasets[2].data = slice.map(p => Number(p.noise).toFixed(1));
@@ -1496,7 +1512,7 @@
         if (historyPoints.length === 0) return;
         const header = 'timestamp,temp_c,hum_pct,press_hpa,dust_ugm3,voc_ppm,smoke_ppm,noise_dba\n';
         const rows = historyPoints.map(p =>
-          `${new Date(p.tsMs).toISOString()},${p.temp.toFixed(1)},${p.hum.toFixed(1)},${p.press.toFixed(1)},${p.dust.toFixed(1)},${Math.round(p.voc)},${Math.round(p.smoke)},${p.noise.toFixed(1)}`
+          `${formatCsvDateTime(p.tsMs)},${p.temp.toFixed(1)},${p.hum.toFixed(1)},${p.press.toFixed(1)},${p.dust.toFixed(1)},${Math.round(p.voc)},${Math.round(p.smoke)},${p.noise.toFixed(1)}`
         ).join('\n');
         const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
